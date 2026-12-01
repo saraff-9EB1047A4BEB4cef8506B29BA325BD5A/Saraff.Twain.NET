@@ -32,6 +32,13 @@ namespace Saraff.TwainX {
 
         public void Acquire() => this._twain.Acquire();
 
+        public void Acquire(Action<TwainX> configure) {
+            this._twain.OpenDSM();
+            this._twain.OpenDataSource();
+            configure?.Invoke(this._twain);
+            this._twain.Acquire();
+        }
+
         public bool CloseDSM() => this._twain.CloseDSM();
 
         public void Dispose() => this._twain.Dispose();

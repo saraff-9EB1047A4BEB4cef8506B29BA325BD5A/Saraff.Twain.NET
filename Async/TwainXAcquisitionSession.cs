@@ -21,7 +21,18 @@ namespace Saraff.TwainX {
             this._thread = new TwainXSessionThread("Saraff.TwainX acquisition");
         }
 
-        public Task<TwainXAcquisitionResult> AcquireAsync(CancellationToken cancellationToken = default(CancellationToken)) {
+        public Task<TwainXAcquisitionResult> AcquireAsync(CancellationToken cancellationToken = default(CancellationToken)) =>
+            this.AcquireAsync(null, cancellationToken);
+
+        /// <summary>
+        /// Starts an asynchronous acquisition.
+        /// </summary>
+        /// <param name="configure">
+        /// Callback invoked on the session thread after the data source is opened and before it is enabled.
+        /// Use it to set capabilities, image layout and other data source settings.
+        /// </param>
+        /// <param name="cancellationToken">Cancellation token.</param>
+        public Task<TwainXAcquisitionResult> AcquireAsync(Action<TwainX> configure, CancellationToken cancellationToken = default(CancellationToken)) {
             if(this._disposed) {
                 throw new ObjectDisposedException(nameof(TwainXAcquisitionSession));
             }
@@ -42,7 +53,7 @@ namespace Saraff.TwainX {
                         TwainXAcquisitionResult _value;
                         using(var _session = new TwainXSessionAdapter()) {
                             var _runner = new TwainXAcquisitionRunner();
-                            _value = _runner.Run(_session, this._options, cancellationToken, this._thread.PumpMessages);
+                            _value = _runner.Run(_session, this._options, cancellationToken, this._thread.PumpMessages, configure);
                         }
                         _result.SetResult(_value);
                     } catch(Exception ex) {

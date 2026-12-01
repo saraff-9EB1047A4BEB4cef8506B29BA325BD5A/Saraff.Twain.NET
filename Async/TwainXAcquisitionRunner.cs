@@ -21,7 +21,7 @@ namespace Saraff.TwainX {
         private bool _maxReached;
         private bool _canceled;
 
-        public TwainXAcquisitionResult Run(ITwainXSession session, TwainXAcquireOptions options, CancellationToken token, Action pump) {
+        public TwainXAcquisitionResult Run(ITwainXSession session, TwainXAcquireOptions options, CancellationToken token, Action pump, Action<TwainX> configure = null) {
             if(options == null) {
                 throw new ArgumentNullException(nameof(options));
             }
@@ -46,7 +46,7 @@ namespace Saraff.TwainX {
             session.TwainStateChanged += this.OnTwainStateChanged;
 
             try {
-                session.Acquire();
+                session.Acquire(configure);
 
                 while(!this._completed.IsSet) {
                     if(this._token.IsCancellationRequested) {

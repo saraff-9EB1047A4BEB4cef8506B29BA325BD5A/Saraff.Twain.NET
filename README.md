@@ -37,6 +37,16 @@ foreach (var stream in result.Streams) {
 }
 ```
 
+The overload with a callback runs it on the session thread after the data source is opened and before it is enabled. This is the point where capabilities, image layout and other data source settings can be applied:
+
+```csharp
+using var result = await session.AcquireAsync(twain => {
+    twain.Capabilities.XResolution.Set(300);
+    twain.Capabilities.YResolution.Set(300);
+    twain.Capabilities.PixelType.Set(TwPixelType.Gray);
+});
+```
+
 The synchronous `Acquire()` API remains available and unchanged.
 
 ```

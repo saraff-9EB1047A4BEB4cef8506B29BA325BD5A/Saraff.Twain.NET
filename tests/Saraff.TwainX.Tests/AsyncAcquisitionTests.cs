@@ -37,6 +37,23 @@ public sealed class AsyncAcquisitionTests
     }
 
     [Fact]
+    public void Runner_PassesConfigureCallbackToSession() {
+        var fake = new FakeSession();
+        fake.OnAcquire = session => session.RaiseAcquireCompleted();
+        Action<TwainX> configure = _ => { };
+
+        using var result = new TwainXAcquisitionRunner().Run(
+            fake,
+            new TwainXAcquireOptions(),
+            CancellationToken.None,
+            null,
+            configure);
+
+        Assert.Same(configure, fake.Configure);
+        Assert.True(fake.Closed);
+    }
+
+    [Fact]
     public void Runner_StopsAfterMaxImages() {
         var fake = new FakeSession();
         fake.OnAcquire = session => {
@@ -116,6 +133,8 @@ public sealed class AsyncAcquisitionTests
     {
         public Action<FakeSession> OnAcquire { get; set; }
 
+        public Action<TwainX> Configure { get; private set; }
+
         public bool Closed { get; private set; }
 
         public bool ShowUI { get; set; }
@@ -140,7 +159,12 @@ public sealed class AsyncAcquisitionTests
 
         public event EventHandler<TwainX.TwainStateEventArgs> TwainStateChanged;
 
-        public void Acquire() => this.OnAcquire?.Invoke(this);
+        public void Acquire() => this.Acquire(null);
+
+        public void Acquire(Action<TwainX> configure) {
+            this.Configure = configure;
+            this.OnAcquire?.Invoke(this);
+        }
 
         public bool CloseDSM() {
             this.Closed = true;

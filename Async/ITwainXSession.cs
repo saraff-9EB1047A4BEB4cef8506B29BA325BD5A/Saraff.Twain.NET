@@ -15,6 +15,8 @@ namespace Saraff.TwainX {
 
         void Acquire();
 
+        void Acquire(Action<TwainX> configure);
+
         bool CloseDSM();
 
         event EventHandler AcquireCompleted;
