@@ -37,6 +37,36 @@ Do not assume that `Twain32` and `TwainX` have identical defaults or signatures:
 - `Twain32` exposes `GetImage`, `ImageCount`, `Image`, `ImageSource`, `IsTwain2Enable` and `IsTwain2Supported`; `TwainX` does not.
 - `TwainX` requires a TWAIN 2.x/DS2 source and a TWAIN 2.x DSM.
 
+## Filesystem access (camera selection)
+
+Data sources that expose cameras or files through `DG_CONTROL / DAT_FILESYSTEM` can be queried with `Twain32.FileSystem`. Call it after `OpenDataSource()`; the source must remain open for the duration of the operations.
+
+```csharp
+using(var twain = new Twain32()) {
+    twain.OpenDSM();
+    twain.SelectSource();
+    twain.OpenDataSource();
+
+    if(twain.FileSystem.IsSupported) {
+        twain.FileSystem.ChangeDirectory("/");
+
+        var cameras = twain.FileSystem.GetCameras();
+        foreach(var camera in cameras) {
+            Console.WriteLine($"{camera.Path} (mask 0x{camera.DeviceGroupMask:X})");
+        }
+
+        if(cameras.Count > 0) {
+            twain.FileSystem.ChangeDirectory(cameras[0].Path);
+            var info = twain.FileSystem.GetInfo();
+        }
+
+        twain.Acquire();
+    }
+}
+```
+
+`GetEntries()` enumerates the current directory and closes the browse context in a `finally` block. For manual enumeration use `GetFirstFile()`/`GetNextFile()` and finish with `CloseContext()`. `IsSupported` returns `false` when the source is not open or does not report `DAT_FILESYSTEM` in `CAP_SUPPORTEDDATS`.
+
 ## Build
 
 Modern Windows library:

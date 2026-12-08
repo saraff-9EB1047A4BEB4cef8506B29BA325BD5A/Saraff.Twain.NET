@@ -19,7 +19,7 @@
     <Product>Saraff.Twain.NET</Product>
     <Copyright>Copyright © SARAFF 2011</Copyright>
     <Trademark>SARAFF SOFTWARE</Trademark>
-    <Version>1.0.35</Version>
+    <Version>1.1.0</Version>
     <PackageProjectUrl>https://github.com/saraff-9EB1047A4BEB4cef8506B29BA325BD5A/Saraff.Twain.NET</PackageProjectUrl>
     <RepositoryUrl>https://github.com/saraff-9EB1047A4BEB4cef8506B29BA325BD5A/Saraff.Twain.NET.git</RepositoryUrl>
     <PackageTags>TWAIN TWAIN.NET C# .NET FREE Open Source OSS Toolkit WPF x64 scan .NETCore</PackageTags>

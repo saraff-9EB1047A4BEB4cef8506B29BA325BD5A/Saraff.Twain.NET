@@ -70,6 +70,7 @@
     <Compile Include="Shared\TwainEventDispatcher.cs" />
     <Compile Include="Shared\TwainHGlobalBuffer.cs" />
     <Compile Include="Shared\TwainException.cs" />
+    <Compile Include="Shared\TwainFileSystem.cs" />
     <Compile Include="Shared\_ImageHandler.cs" />
     <Compile Include="Twain32.cs">
       <SubType>Component</SubType>
