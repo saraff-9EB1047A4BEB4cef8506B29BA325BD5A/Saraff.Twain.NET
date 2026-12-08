@@ -49,6 +49,44 @@ using var result = await session.AcquireAsync(twain => {
 
 The synchronous `Acquire()` API remains available and unchanged.
 
+### File system (DAT_FILESYSTEM)
+
+`Saraff.TwainX` exposes the TWAIN `DG_CONTROL / DAT_FILESYSTEM` operations through `twain.FileSystem`. Use it while the data source is open to check support, browse directories, read entries and select a camera before enabling the source:
+
+```csharp
+using var twain = new TwainX();
+twain.OpenDSM();
+twain.SelectSource();
+twain.OpenDataSource();
+try {
+    if (twain.FileSystem.IsSupported) {
+        twain.FileSystem.ChangeDirectory("/");
+        var cameras = twain.FileSystem.GetCameras();
+        foreach (var entry in cameras) {
+            // entry.Path, entry.FileType, entry.DeviceGroupMask, ...
+        }
+        if (cameras.Count > 0) {
+            twain.FileSystem.ChangeDirectory(cameras[0].Path);
+        }
+    }
+} finally {
+    twain.CloseDataSource();
+    twain.CloseDSM();
+}
+```
+
+`GetFirstFile` / `GetNextFile` provide low-level enumeration and `GetInfo` reads details; `GetEntries` and `GetCameras` close the browse context for you. The browse context is reset when the source or DSM is closed.
+
+For asynchronous acquisition, `TwainXAcquisitionSession.AcquireAsync(Action<TwainX> configure)` runs the callback after the data source is opened and before it is enabled. That callback is the place to select the camera through `twain.FileSystem`:
+
+```csharp
+using var result = await session.AcquireAsync(twain => {
+    if (twain.FileSystem.IsSupported) {
+        twain.FileSystem.ChangeDirectory("/camera/path");
+    }
+});
+```
+
 ```
 Install-Package Saraff.TwainX
 ```

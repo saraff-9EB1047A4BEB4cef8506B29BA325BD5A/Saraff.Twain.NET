@@ -85,6 +85,7 @@ namespace Saraff.Twain {
                 }
                 this._session.OpenDs();
                 this._SyncTwainState();
+                this._fileSystem?.Reset();
                 this._OnDataSourceOpened();
             }
             return this._session.IsDsOpen;
@@ -157,6 +158,7 @@ namespace Saraff.Twain {
         public bool CloseDataSource() {
             this._CheckThread();
             if(this._session.IsDsOpen && !this._session.IsDsEnabled) {
+                this._fileSystem?.Reset();
                 this._OnDataSourceClosing();
                 for(TwRC _rc = this._dsmEntry.DsmInvoke(this._AppId, TwDG.Control, TwDAT.Identity, TwMSG.CloseDS, ref this._srcds); _rc != TwRC.Success;) {
                     throw new TwainException(this._GetTwainStatus(), _rc);
@@ -195,6 +197,7 @@ namespace Saraff.Twain {
         }
 
         private void _UnloadDSM() {
+            this._fileSystem?.Reset();
             this._AppId = null;
             if(this._hTwainDll != IntPtr.Zero) {
                 _Platform.Unload(this._hTwainDll);
